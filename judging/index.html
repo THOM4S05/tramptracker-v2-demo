@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121a27">
+  <title>Liam Varsities Routine · Tramptracker V2 Demo</title>
+  <link rel="stylesheet" href="./judging.css">
+  <link rel="stylesheet" href="./responsive.css">
+  <script src="../demo-state.js" defer></script>
+  <script src="./routine-data.js" defer></script>
+  <script src="./judging.js" defer></script>
+</head>
+<body>
+<div id="judging-two-cameras">
+  <div class="screen">
+    <header>
+      <div class="judging-heading">
+        <a class="library-link" href="../">Library</a>
+        <h2>Routine judging</h2>
+      </div>
+      <span class="muted" id="routine-mode">Liam Varsities Routine</span>
+      <div class="header-actions">
+        <div class="camera-mode" role="group" aria-label="Camera view">
+          <button type="button" data-camera-count="2" aria-pressed="true" aria-controls="camera-stage">2 cameras</button>
+          <button type="button" data-camera-count="1" aria-pressed="false" aria-controls="camera-stage">1 camera</button>
+        </div>
+        <button class="save-routine" type="button">Save</button>
+      </div>
+      <span class="save-status" role="status"></span>
+    </header>
+    <div class="workspace">
+      <main>
+        <section class="video-box" aria-label="Routine video and camera angles">
+          <div class="stage" id="camera-stage">
+            <video class="feed camera-a" poster="./poster-hd.jpg" preload="auto" muted playsinline aria-label="Liam Varsities Routine video">
+              <source src="./routine-hd.mp4" type='video/mp4; codecs="avc1.640033"'>
+              <source src="./routine-seek.mp4" type="video/mp4">
+            </video>
+            <canvas class="feed camera-b" width="640" height="320" aria-label="Simulated elevated opposite-side camera" role="img"></canvas>
+            <span class="main-camera">Camera A · Side</span>
+            <button type="button" class="swap"><span>Swap to B · Simulated ↗</span></button>
+          </div>
+          <div class="split-rail" role="group" aria-label="Skill splits"></div>
+          <div class="scrubber">
+            <input class="timeline" type="range" min="0" step="any" value="0" aria-label="Video timeline">
+          </div>
+          <div class="transport">
+            <button type="button" class="play" aria-label="Play video">▶</button>
+            <button type="button" class="previous" aria-label="Previous frame. Hold to review backward at 0.2 times speed">‹</button>
+            <button type="button" class="next" aria-label="Next frame. Hold to review forward at 0.2 times speed">›</button>
+            <button type="button" class="playback-speed" aria-label="Playback speed: 1×">1×</button>
+            <output class="time"></output>
+            <div class="frame-angles" role="group" aria-label="Frame angle estimates from Camera A">
+              <span>Knee <output class="knee-angle" aria-label="Knee angle" aria-live="off">—</output></span>
+              <span>Hip <output class="hip-angle" aria-label="Hip angle" aria-live="off">—</output></span>
+              <span>Rotation <output class="rotation-angle" aria-label="Clockwise torso orientation from upright" aria-live="off">—</output></span>
+              <small>A · 2D</small>
+            </div>
+          </div>
+        </section>
+        <section class="routine" aria-label="Routine skills">
+          <div class="grid-header">
+            <div class="grid-heading">
+              <h3>Routine skills</h3>
+              <button type="button" class="follow-video" aria-pressed="false">Follow video</button>
+            </div>
+            <div class="routine-summary">
+              <div class="routine-totals">
+                <div class="routine-stat">
+                  <span class="muted" id="scored-skills-label">Skills</span>
+                  <output id="scored-skills" aria-labelledby="scored-skills-label">0</output>
+                </div>
+                <div class="routine-stat">
+                  <span class="muted" id="routine-exec-label">Total Exec</span>
+                  <output id="routine-exec" aria-labelledby="routine-exec-label">0.00</output>
+                </div>
+                <div class="routine-stat">
+                  <span class="muted" id="routine-hd-label">Total HD</span>
+                  <output id="routine-hd" aria-labelledby="routine-hd-label">0.0</output>
+                </div>
+                <div class="routine-stat">
+                  <span class="muted" id="routine-tof-label">Total TOF</span>
+                  <output id="routine-tof" aria-labelledby="routine-tof-label">0.000</output>
+                </div>
+                <div class="routine-stat">
+                  <span class="muted" id="routine-dd-label">Total DD</span>
+                  <output id="routine-dd" aria-labelledby="routine-dd-label">0.0</output>
+                </div>
+                <div class="routine-stat">
+                  <span class="muted" id="routine-score-label">Total score</span>
+                  <output id="routine-score" aria-labelledby="routine-score-label">—</output>
+                </div>
+              </div>
+              <button type="button" class="final-tab" aria-pressed="false">Final landing · Review</button>
+            </div>
+          </div>
+          <p id="routine-dd-status" class="muted dd-status" role="status"></p>
+          <div class="skills"></div>
+        </section>
+      </main>
+      <aside class="detail" aria-label="Selected scoring card">
+        <div class="detail-heading">
+          <div aria-live="polite"><p class="detail-meta"></p><h3 class="detail-title"></h3></div>
+          <button type="button" class="follow-video" aria-pressed="false">Follow video</button>
+        </div>
+        <section class="frames" aria-label="Key frames">
+          <h3>Key frames</h3>
+          <div class="frame-list"></div>
+        </section>
+        <h3 class="deduction-heading">Execution deductions</h3>
+        <div class="deductions"></div>
+        <div class="summary">
+          <div class="summary-total" aria-live="polite"><span>Applied deduction</span><strong>0.00</strong></div>
+          <button type="button" class="confirm-all" aria-pressed="false">Confirm all</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</body>
+</html>

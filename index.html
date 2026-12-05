@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121a27">
+  <title>Library · Tramptracker V2 Demo</title>
+  <link rel="stylesheet" href="./library.css">
+  <script src="./demo-state.js" defer></script>
+  <script src="./library.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-width">Tramptracker V2 Demo</div>
+  </header>
+  <main class="page-width">
+    <h1>Library</h1>
+    <article class="routine-card">
+      <img src="./liam-varsities.jpg" alt="" width="960" height="540">
+      <div class="routine-details">
+        <h2>Liam Varsities Routine</h2>
+        <p>10 skills</p>
+        <div class="routine-actions">
+          <a class="action primary" href="./judging/">Open judging</a>
+          <button class="action" id="computer-scoring" type="button" disabled>Add computer scoring</button>
+          <button class="action reset" id="reset-demo" type="button" disabled>Reset demo</button>
+        </div>
+        <p id="demo-status" role="status"></p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+#judging-two-cameras { position:relative; width:100%; aspect-ratio:16/10; overflow:hidden; border-radius:10px; background:#121a27; }
+    #judging-two-cameras * { box-sizing:border-box; }
+    #judging-two-cameras .screen { position:absolute; inset:0 auto auto 0; width:1440px; height:900px; background:#121a27; color:#f0f4fa; font:15px/1.35 system-ui,sans-serif; color-scheme:dark; }
+    #judging-two-cameras header { height:58px; padding:0 120px 0 23px; display:flex; align-items:center; gap:17px; border-bottom:1px solid #354258; background:#192231; }
+    #judging-two-cameras h2,#judging-two-cameras h3,#judging-two-cameras p { margin:0; }
+    #judging-two-cameras h2 { font-size:23px; }
+    #judging-two-cameras h3 { font-size:18px; }
+    #judging-two-cameras .muted { color:#adbbce; }
+    #judging-two-cameras button,#judging-two-cameras input { font:inherit; }
+    #judging-two-cameras button { color:inherit; background:#263247; border:1px solid #4a5a73; border-radius:6px; cursor:pointer; }
+    #judging-two-cameras button:focus-visible,#judging-two-cameras input:focus-visible { outline:3px solid #a6c9ff; outline-offset:2px; }
+    #judging-two-cameras button:disabled { opacity:.55; cursor:default; }
+    #judging-two-cameras .workspace { display:grid; grid-template-columns:minmax(0,1fr) 355px; gap:14px; padding:14px; align-items:start; }
+    #judging-two-cameras main { display:flex; flex-direction:column; height:814px; }
+    #judging-two-cameras .routine { display:flex; flex-direction:column; flex:1; min-height:0; }
+    #judging-two-cameras .video-box { overflow:hidden; border:1px solid #41506a; border-radius:9px; background:#141d2b; }
+    #judging-two-cameras .stage { position:relative; aspect-ratio:2/1; overflow:hidden; background:#172335; }
+    #judging-two-cameras .feed { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; background:#182335; }
+    #judging-two-cameras .stage:not(.swapped) .camera-b, #judging-two-cameras .stage.swapped .camera-a { inset:14px auto auto 14px; width:230px; height:115px; border:2px solid #a2c6ff; border-radius:8px; z-index:1; }
+    #judging-two-cameras .swap { position:absolute; z-index:2; top:14px; left:14px; width:230px; height:115px; background:transparent; border:0; text-align:left; display:flex; align-items:end; padding:8px; }
+    #judging-two-cameras .swap span,#judging-two-cameras .main-camera { padding:4px 8px; border-radius:4px; background:#111a29f0; color:#f4f8ff; font-size:13px; }
+    #judging-two-cameras .main-camera { position:absolute; top:14px; right:14px; }
+    #judging-two-cameras .split-rail { position:relative; display:flex; height:27px; padding:3px 10px 0; background:#1b2637; }
+    #judging-two-cameras .split-rail::after { position:absolute; content:''; top:1px; bottom:0; left:calc(10px + (100% - 20px) * var(--playhead,0)); width:2px; background:#f1f6ff; pointer-events:none; }
+    #judging-two-cameras .split { flex:var(--split-span) 1 0; min-width:0; border:0; border-right:2px solid #1b2637; border-radius:3px; background:#2b394e; color:#d0dced; padding:0; font-size:11px; font-variant-numeric:tabular-nums; }
+    #judging-two-cameras .split.context { background:#222e40; color:#adbbce; }
+    #judging-two-cameras .split.on-screen { background:#b7cce8; color:#132941; }
+    #judging-two-cameras .split.card-open { background:#3568ad; color:#fff; font-weight:750; }
+    #judging-two-cameras .split.on-screen.card-open { box-shadow:inset 0 3px #d5e6ff; }
+    #judging-two-cameras .transport { display:flex; align-items:center; height:45px; padding:0 10px; gap:9px; background:#1b2637; }
+    #judging-two-cameras .transport button { min-width:35px; height:30px; padding:0 7px; }
+    #judging-two-cameras .transport input { flex:1; min-width:0; accent-color:#74aaff; }
+    #judging-two-cameras .time { min-width:105px; font-size:13px; font-variant-numeric:tabular-nums; text-align:right; }
+    #judging-two-cameras .frame-angles { display:flex; align-items:center; gap:12px; margin-left:3px; padding-left:13px; border-left:1px solid #4a5a73; font-size:13px; white-space:nowrap; }
+    #judging-two-cameras .frame-angles span { display:flex; gap:5px; align-items:baseline; }
+    #judging-two-cameras .frame-angles output { min-width:37px; color:#c1dcff; font-size:14px; font-weight:650; font-variant-numeric:tabular-nums; }
+    #judging-two-cameras .frame-angles small { color:#adbbce; font-size:11px; }
+    #judging-two-cameras .grid-header { display:flex; justify-content:space-between; align-items:center; margin:11px 0 7px; }
+    #judging-two-cameras .final-tab { padding:5px 10px; font-size:14px; }
+    #judging-two-cameras .skills { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); flex:1; min-height:0; gap:7px; }
+    #judging-two-cameras .skill { display:grid; grid-template-rows:auto auto 1fr; gap:2px; padding:6px 10px; text-align:left; line-height:1.15; background:#1d2839; min-width:0; }
+    #judging-two-cameras .skill.on-screen { background:#2f4561; border-color:#849dbe; }
+    #judging-two-cameras .skill[aria-pressed="true"],#judging-two-cameras .final-tab[aria-pressed="true"] { background:#244b83; border-color:#a1c9ff; box-shadow:inset 0 0 0 1px #568bd2; }
+    #judging-two-cameras .skill.on-screen[aria-pressed="true"] { box-shadow:inset 0 3px #d5e6ff,inset 0 0 0 1px #568bd2; }
+    #judging-two-cameras .skill-head { display:flex; gap:7px; align-items:center; }
+    #judging-two-cameras .skill-head span:last-child { margin-left:auto; font-size:13px; color:#bed8ff; }
+    #judging-two-cameras .skill-evidence { font-size:12px; color:#adbbce; }
+    #judging-two-cameras .metrics { display:grid; grid-template-columns:1fr .75fr 1.25fr; align-self:end; font-size:13px; font-variant-numeric:tabular-nums; }
+    #judging-two-cameras .metric { display:grid; gap:2px; }
+    #judging-two-cameras .detail { display:flex; flex-direction:column; gap:8px; height:814px; padding:13px; background:#192434; border:1px solid #41506a; border-radius:9px; }
+    #judging-two-cameras .detail-meta { font-size:13px; color:#b3c0d4; }
+    #judging-two-cameras .detail-title { font-size:23px; margin-top:2px; }
+    #judging-two-cameras .frame-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:5px; }
+    #judging-two-cameras .frame { min-width:0; padding:0; overflow:hidden; font-size:12px; }
+    #judging-two-cameras .frame canvas,#judging-two-cameras .frame img { display:block; width:100%; height:68px; object-fit:cover; background:#253347; }
+    #judging-two-cameras .frame span { display:block; padding:4px 0; }
+    #judging-two-cameras .frame[aria-pressed="true"] { border-color:#a3caff; background:#294879; }
+    #judging-two-cameras .group { border:1px solid #40506a; border-radius:7px; margin:0 0 6px; padding:1px 8px 2px; min-width:0; }
+    #judging-two-cameras .group legend { font-size:13px; font-weight:650; padding:0 5px; color:#c6d9f5; }
+    #judging-two-cameras .fault { min-height:28px; display:flex; align-items:center; justify-content:space-between; gap:5px; }
+    #judging-two-cameras .fault + .fault { border-top:1px solid #304058; }
+    #judging-two-cameras .fault-label { font-size:13px; }
+    #judging-two-cameras .choice { display:flex; flex-shrink:0; gap:3px; }
+    #judging-two-cameras .amount { min-width:35px; min-height:23px; padding:2px 4px; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #judging-two-cameras .amount[aria-pressed="true"] { background:#aaceff; color:#142c51; border-color:#c3ddff; font-weight:750; }
+    #judging-two-cameras .summary { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding:8px 0 0; border-top:1px solid #40506a; font-variant-numeric:tabular-nums; }
+    #judging-two-cameras .summary strong { color:#b8d6ff; font-size:20px; }
