@@ -930,7 +930,7 @@
       }
 
       function updateScrubber(frame) {
-        if (!dragging) transport.value = String(frameTimes[frame]);
+        if (!dragging && video.paused) transport.value = String(frameTimes[frame]);
         transport.setAttribute('aria-valuetext',frameTimes[frame].toFixed(3) + ' seconds');
       }
 
@@ -967,14 +967,38 @@
         play.textContent = video.paused ? '▶' : 'Ⅱ';
         play.setAttribute('aria-label',video.paused ? 'Play video' : 'Pause video');
       }
+      // Keep the native range thumb tied to the video clock, independently
+      // of decoded-frame callbacks and frame-specific judging updates.
+      let playbackSliderRequest = 0;
+      function trackPlaybackSlider() {
+        if (video.paused || video.ended) {
+          playbackSliderRequest = 0;
+          return;
+        }
+        transport.valueAsNumber = Math.max(0, Math.min(Number(transport.max), video.currentTime));
+        playbackSliderRequest = requestAnimationFrame(trackPlaybackSlider);
+      }
+      function startPlaybackSlider() {
+        if (playbackSliderRequest) cancelAnimationFrame(playbackSliderRequest);
+        trackPlaybackSlider();
+      }
+      function stopPlaybackSlider() {
+        cancelAnimationFrame(playbackSliderRequest);
+        playbackSliderRequest = 0;
+      }
+      video.addEventListener('playing',startPlaybackSlider);
       video.addEventListener('play',() => {
         // Native iOS range controls can finish without a pointerup event.
         dragging = false;
         discardQueuedScrub();
-        updateScrubber(frameAtPresentation(video.currentTime));
+        startPlaybackSlider();
         updatePlay();
       });
-      video.addEventListener('pause',updatePlay);
+      video.addEventListener('pause',() => {
+        stopPlaybackSlider();
+        if (!dragging && pendingFrame === null) updateScrubber(frameAtPresentation(video.currentTime));
+        updatePlay();
+      });
       function syncFrame() {
         if (video.readyState < 2 || video.seeking) return;
         const frame = frameAtPresentation(video.currentTime);
@@ -996,7 +1020,7 @@
         if (!hasFrameCallback || (video.paused && pendingFrame !== null) ||
             (!video.paused && performance.now() - lastPresentation > 250)) syncFrame();
         if (!video.paused && !video.seeking && !dragging) {
-          updateScrubber(frameAtPresentation(video.currentTime));
+          transport.valueAsNumber = Math.max(0, Math.min(Number(transport.max), video.currentTime));
         }
       });
       if (hasFrameCallback) {
@@ -1014,6 +1038,8 @@
         video.requestVideoFrameCallback(present);
       }
       video.addEventListener('ended',() => {
+        stopPlaybackSlider();
+        transport.valueAsNumber = Number(transport.max);
         if (pendingFrame !== null && pendingFrame !== lastFrame) {
           requestPendingFrame();
           return;
