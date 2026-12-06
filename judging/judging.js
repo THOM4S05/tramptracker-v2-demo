@@ -967,7 +967,13 @@
         play.textContent = video.paused ? '▶' : 'Ⅱ';
         play.setAttribute('aria-label',video.paused ? 'Play video' : 'Pause video');
       }
-      video.addEventListener('play',updatePlay);
+      video.addEventListener('play',() => {
+        // Native iOS range controls can finish without a pointerup event.
+        dragging = false;
+        discardQueuedScrub();
+        updateScrubber(frameAtPresentation(video.currentTime));
+        updatePlay();
+      });
       video.addEventListener('pause',updatePlay);
       function syncFrame() {
         if (video.readyState < 2 || video.seeking) return;
@@ -984,11 +990,18 @@
       video.addEventListener('loadeddata',syncFrame);
       video.addEventListener('seeked',syncFrame);
       const hasFrameCallback = typeof video.requestVideoFrameCallback === 'function';
+      let lastPresentation = -Infinity;
       video.addEventListener('timeupdate',() => {
-        if (!hasFrameCallback || (video.paused && pendingFrame !== null)) syncFrame();
+        // Safari may expose frame callbacks without delivering them reliably.
+        if (!hasFrameCallback || (video.paused && pendingFrame !== null) ||
+            (!video.paused && performance.now() - lastPresentation > 250)) syncFrame();
+        if (!video.paused && !video.seeking && !dragging) {
+          updateScrubber(frameAtPresentation(video.currentTime));
+        }
       });
       if (hasFrameCallback) {
         const present = (_now, {mediaTime}) => {
+          lastPresentation = performance.now();
           const frame = frameAtPresentation(mediaTime);
           const currentPresentation = pendingFrame === null ? frame >= displayFrame : frame === pendingFrame;
           if (!video.seeking && currentPresentation) {
@@ -1039,7 +1052,10 @@
         queuedScrub = frameAt(Number(transport.value));
         if (!scrubRequest) scrubRequest = requestAnimationFrame(flushScrub);
       });
-      transport.addEventListener('change',commitScrub);
+      transport.addEventListener('change',() => {
+        dragging = false;
+        commitScrub();
+      });
       const finishDrag = () => {
         if (!dragging) return;
         dragging = false;
@@ -1047,6 +1063,10 @@
       };
       window.addEventListener('pointerup',finishDrag);
       window.addEventListener('pointercancel',finishDrag);
+      transport.addEventListener('lostpointercapture',finishDrag);
+      transport.addEventListener('touchend',finishDrag);
+      transport.addEventListener('touchcancel',finishDrag);
+      window.addEventListener('blur',finishDrag);
       const step = delta => {
         const current = queuedScrub ?? pendingFrame ?? Math.max(0,displayFrame);
         discardQueuedScrub();
