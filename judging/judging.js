@@ -185,6 +185,11 @@
       // Use integer frame indices for native range controls (including iOS).
       transport.step = '1';
       transport.max = String(lastFrame);
+      function paintTimeline(frame) {
+        const index = Math.max(0, Math.min(lastFrame, frame));
+        transport.value = String(index);
+        transport.style.setProperty('--timeline-progress', (100 * index / Math.max(1,lastFrame)) + '%');
+      }
       function frameAtPresentation(time) {
         let low = 0, high = frameTimes.length;
         while (low < high) {
@@ -932,7 +937,7 @@
       }
 
       function updateScrubber(frame) {
-        if (!dragging && video.paused) transport.value = String(frame);
+        if (!dragging && video.paused) paintTimeline(frame);
         transport.setAttribute('aria-valuetext',frameTimes[frame].toFixed(3) + ' seconds');
       }
 
@@ -951,7 +956,11 @@
       const play = find('.play');
       play.addEventListener('dblclick',event => event.preventDefault());
       play.addEventListener('click', () => {
-        if (video.paused) video.play().catch(updatePlay);
+        if (video.paused) {
+          dragging = false;
+          scrubPointer = null;
+          video.play().then(startPlaybackSlider).catch(updatePlay);
+        }
         else video.pause();
         updatePlay();
       });
@@ -972,20 +981,27 @@
       // Keep the native range thumb tied to the video clock, independently
       // of decoded-frame callbacks and frame-specific judging updates.
       let playbackSliderRequest = 0;
+      let playbackSliderTimer = 0;
       function trackPlaybackSlider() {
         if (video.paused || video.ended) {
           playbackSliderRequest = 0;
           return;
         }
-        transport.value = String(frameAtPresentation(video.currentTime));
+        paintTimeline(frameAtPresentation(video.currentTime));
         playbackSliderRequest = requestAnimationFrame(trackPlaybackSlider);
       }
       function startPlaybackSlider() {
         if (playbackSliderRequest) cancelAnimationFrame(playbackSliderRequest);
+        clearInterval(playbackSliderTimer);
+        playbackSliderTimer = setInterval(() => {
+          if (!video.paused && !dragging) paintTimeline(frameAtPresentation(video.currentTime));
+        }, 50);
         trackPlaybackSlider();
       }
       function stopPlaybackSlider() {
         cancelAnimationFrame(playbackSliderRequest);
+        clearInterval(playbackSliderTimer);
+        playbackSliderTimer = 0;
         playbackSliderRequest = 0;
       }
       video.addEventListener('playing',startPlaybackSlider);
@@ -1022,7 +1038,7 @@
         if (!hasFrameCallback || (video.paused && pendingFrame !== null) ||
             (!video.paused && performance.now() - lastPresentation > 250)) syncFrame();
         if (!video.paused && !video.seeking && !dragging) {
-          transport.value = String(frameAtPresentation(video.currentTime));
+          paintTimeline(frameAtPresentation(video.currentTime));
         }
       });
       if (hasFrameCallback) {
@@ -1041,7 +1057,7 @@
       }
       video.addEventListener('ended',() => {
         stopPlaybackSlider();
-        transport.value = String(lastFrame);
+        paintTimeline(lastFrame);
         if (pendingFrame !== null && pendingFrame !== lastFrame) {
           requestPendingFrame();
           return;
@@ -1071,30 +1087,49 @@
         else updateScrubber(frame);
       }
 
-      transport.addEventListener('pointerdown',() => {
+      // Own touch scrubbing rather than relying on WebKit's native range gestures.
+      let scrubPointer = null;
+      function scrubAt(clientX) {
+        const rect = transport.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 10) / Math.max(1, rect.width - 20)));
+        const frame = Math.round(ratio * lastFrame);
+        paintTimeline(frame);
+        queuedScrub = frame;
+        if (!scrubRequest) scrubRequest = requestAnimationFrame(flushScrub);
+      }
+      transport.addEventListener('pointerdown', event => {
+        if (scrubPointer !== null || event.button !== 0) return;
+        event.preventDefault();
+        scrubPointer = event.pointerId;
         dragging = true;
         video.pause();
+        try { transport.setPointerCapture(event.pointerId); } catch {}
+        scrubAt(event.clientX);
       });
-      transport.addEventListener('input',() => {
-        video.pause();
-        queuedScrub = Math.max(0, Math.min(lastFrame, Math.round(Number(transport.value))));
-        if (!scrubRequest) scrubRequest = requestAnimationFrame(flushScrub);
+      transport.addEventListener('pointermove', event => {
+        if (event.pointerId !== scrubPointer) return;
+        event.preventDefault();
+        scrubAt(event.clientX);
       });
-      transport.addEventListener('change',() => {
+      function finishDrag(event) {
+        if (scrubPointer === null || (event.pointerId != null && event.pointerId !== scrubPointer)) return;
+        if (event.type === 'pointerup') scrubAt(event.clientX);
+        scrubPointer = null;
         dragging = false;
         commitScrub();
-      });
-      const finishDrag = () => {
-        if (!dragging) return;
-        dragging = false;
-        commitScrub();
-      };
+      }
       window.addEventListener('pointerup',finishDrag);
       window.addEventListener('pointercancel',finishDrag);
       transport.addEventListener('lostpointercapture',finishDrag);
-      transport.addEventListener('touchend',finishDrag);
-      transport.addEventListener('touchcancel',finishDrag);
       window.addEventListener('blur',finishDrag);
+      transport.addEventListener('input', () => {
+        if (dragging) return;
+        video.pause();
+        commitScrub();
+      });
+      transport.addEventListener('change', () => {
+        if (!dragging) commitScrub();
+      });
       const step = delta => {
         const current = queuedScrub ?? pendingFrame ?? frameAtPresentation(video.currentTime);
         discardQueuedScrub();
