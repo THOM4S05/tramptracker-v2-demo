@@ -132,7 +132,7 @@ body { margin: 0; }
 #judging-two-cameras .frame img.native-frame { object-fit:contain; }
 #judging-two-cameras .frame-placeholder { display:grid; place-items:center; height:79px; background:#253347; color:#adbbce; font-size:22px; }
 #judging-two-cameras .scrubber { display:flex; align-items:center; padding:0 3px; height:27px; background:#1b2637; }
-#judging-two-cameras .timeline { width:100%; height:100%; margin:0; accent-color:#74aaff; touch-action:pan-y; }
+#judging-two-cameras .timeline { width:100%; height:100%; margin:0; accent-color:#74aaff; touch-action:none; }
 #judging-two-cameras .transport .time { margin-left:auto; }
 #judging-two-cameras .transport button {
   touch-action: manipulation;
@@ -315,11 +315,3 @@ body { margin: 0; }
   #judging-two-cameras .amount { min-width: 35px; }
   #judging-two-cameras .frame-angles small { font-size: 10px; }
 }
-
-/* Explicit timeline track and thumb for consistent rendering on mobile WebKit. */
-#judging-two-cameras .timeline { -webkit-appearance:none; appearance:none; touch-action:none; background:transparent; min-width:0; cursor:pointer; }
-#judging-two-cameras .timeline::-webkit-slider-runnable-track { height:6px; border-radius:4px; background:linear-gradient(to right,#74aaff 0%,#74aaff var(--timeline-progress,0%),#4a5a73 var(--timeline-progress,0%),#4a5a73 100%); }
-#judging-two-cameras .timeline::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; margin-top:-7px; border:0; border-radius:50%; background:#74aaff; }
-#judging-two-cameras .timeline::-moz-range-track { height:6px; background:#4a5a73; border-radius:4px; }
-#judging-two-cameras .timeline::-moz-range-progress { height:6px; background:#74aaff; }
-#judging-two-cameras .timeline::-moz-range-thumb { width:20px; height:20px; border:0; border-radius:50%; background:#74aaff; }
