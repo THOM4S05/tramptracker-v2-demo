@@ -138,7 +138,7 @@
         if (notation?.twistConflict) return 'Twist needs review';
         if (!notation?.code && !notation?.contactLabel) return compact ? null : 'Code unavailable';
         if (notation.twistReviewed) return 'Twist confirmed';
-        if (notation.twistConfirmedZero) return 'Zero twist confirmed';
+        if (notation.twistConfirmedZero) return notation.code === '40/' ? '' : 'Zero twist confirmed';
         if (notation.twistAssumedZero) return compact ? null : 'Zero twist assumed';
         return compact ? 'Estimate' : 'Estimate · needs review';
       };
@@ -278,7 +278,7 @@
         });
         const evidence = [notations[index]?.description ?? notationStatus(index), ddStatus[status]].filter(Boolean).join(' · ');
         tile.append(heading, node('span','skill-evidence',evidence), metrics);
-        tile.setAttribute('aria-label','Open skill ' + (index+1) + ', ' + skillTitle(index) + ', ' + name + ', ' + notationStatus(index));
+        tile.setAttribute('aria-label',['Open skill ' + (index+1), skillTitle(index), name, notationStatus(index)].filter(Boolean).join(', '));
         bindSkillTile(tile,index);
         skillStrip.append(tile);
         return tile;
