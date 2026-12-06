@@ -161,6 +161,12 @@
       if (data.videoUrl) video.src = data.videoUrl;
       const transport = find('.timeline');
       const stage = find('.stage');
+      function fitVideoStage() {
+        if (video.videoWidth && video.videoHeight) stage.style.setProperty('--video-ratio', video.videoWidth + ' / ' + video.videoHeight);
+      }
+      video.addEventListener('loadedmetadata',fitVideoStage);
+      video.addEventListener('resize',fitVideoStage);
+      fitVideoStage();
       const angle = find('.camera-b').getContext('2d');
       const score = find('.summary strong');
       const confirmAll = find('.confirm-all');

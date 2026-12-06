@@ -315,3 +315,6 @@ body { margin: 0; }
   #judging-two-cameras .amount { min-width: 35px; }
   #judging-two-cameras .frame-angles small { font-size: 10px; }
 }
+
+/* Match the primary video box to the footage so the full judging frame fills its width. */
+#judging-two-cameras .stage:not(.swapped) { width:100%; height:auto; min-height:0; max-height:none; flex:none; aspect-ratio:var(--video-ratio,16 / 9); }
