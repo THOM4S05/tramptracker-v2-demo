@@ -300,7 +300,7 @@
         splitButtons.forEach((button,index) => {
           const current = index === playbackIndex;
           button.classList.toggle('on-screen',current);
-          button.classList.toggle('card-open',!followVideo && !onLanding && index === selected+1);
+          button.classList.toggle('card-open',!onLanding && index === selected+1);
           if (current) button.setAttribute('aria-current','true');
           else button.removeAttribute('aria-current');
         });
