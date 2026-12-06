@@ -24,7 +24,7 @@
     #judging-two-cameras .split-rail::after { position:absolute; content:''; top:1px; bottom:0; left:calc(10px + (100% - 20px) * var(--playhead,0)); width:2px; background:#f1f6ff; pointer-events:none; }
     #judging-two-cameras .split { flex:var(--split-span) 1 0; min-width:0; border:0; border-right:2px solid #1b2637; border-radius:3px; background:#2b394e; color:#d0dced; padding:0; font-size:11px; font-variant-numeric:tabular-nums; }
     #judging-two-cameras .split.context { background:#222e40; color:#adbbce; }
-    #judging-two-cameras .split.on-screen { background:#b7cce8; color:#132941; }
+    #judging-two-cameras .split.on-screen { background:#2f4561; color:#f1f6ff; }
     #judging-two-cameras .split.card-open { background:#3568ad; color:#fff; font-weight:750; }
     #judging-two-cameras .split.on-screen.card-open { box-shadow:inset 0 3px #d5e6ff; }
     #judging-two-cameras .transport { display:flex; align-items:center; height:45px; padding:0 10px; gap:9px; background:#1b2637; }
