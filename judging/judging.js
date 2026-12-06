@@ -582,7 +582,9 @@
           else if (!manual && tracked?.confidence === 'higher') checkbox.setAttribute('aria-description',
             tracked.source === 'video_review' ? 'Reviewed from video' : 'Tracker estimate');
           else checkbox.removeAttribute('aria-description');
-          source.textContent = needsReview
+          source.textContent = needsReview && id === 'twist-contact'
+            ? ''
+            : needsReview
             ? check.reason ?? 'Needs review'
             : !manual && tracked?.source === 'video_review' ? 'Reviewed from video'
             : !manual && tracked && !dimmed ? 'Computer estimate'
