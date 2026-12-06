@@ -132,7 +132,7 @@ body { margin: 0; }
 #judging-two-cameras .frame img.native-frame { object-fit:contain; }
 #judging-two-cameras .frame-placeholder { display:grid; place-items:center; height:79px; background:#253347; color:#adbbce; font-size:22px; }
 #judging-two-cameras .scrubber { display:flex; align-items:center; padding:0 3px; height:27px; background:#1b2637; }
-#judging-two-cameras .timeline { width:100%; height:100%; margin:0; accent-color:#74aaff; touch-action:none; }
+#judging-two-cameras .timeline { width:100%; height:100%; margin:0; accent-color:#74aaff; touch-action:pan-y; }
 #judging-two-cameras .transport .time { margin-left:auto; }
 #judging-two-cameras .transport button {
   touch-action: manipulation;

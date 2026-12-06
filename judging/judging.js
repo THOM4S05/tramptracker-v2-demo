@@ -182,7 +182,9 @@
       const fmt = (value, places = 1) => (value / 10).toFixed(places);
       const lastFrame = frameTimes.length - 1;
       const routineEndLabel = 'End of skill ' + samples.length;
-      transport.max = String(frameTimes[lastFrame]);
+      // Use integer frame indices for native range controls (including iOS).
+      transport.step = '1';
+      transport.max = String(lastFrame);
       function frameAtPresentation(time) {
         let low = 0, high = frameTimes.length;
         while (low < high) {
@@ -930,7 +932,7 @@
       }
 
       function updateScrubber(frame) {
-        if (!dragging && video.paused) transport.value = String(frameTimes[frame]);
+        if (!dragging && video.paused) transport.value = String(frame);
         transport.setAttribute('aria-valuetext',frameTimes[frame].toFixed(3) + ' seconds');
       }
 
@@ -975,7 +977,7 @@
           playbackSliderRequest = 0;
           return;
         }
-        transport.valueAsNumber = Math.max(0, Math.min(Number(transport.max), video.currentTime));
+        transport.value = String(frameAtPresentation(video.currentTime));
         playbackSliderRequest = requestAnimationFrame(trackPlaybackSlider);
       }
       function startPlaybackSlider() {
@@ -1020,7 +1022,7 @@
         if (!hasFrameCallback || (video.paused && pendingFrame !== null) ||
             (!video.paused && performance.now() - lastPresentation > 250)) syncFrame();
         if (!video.paused && !video.seeking && !dragging) {
-          transport.valueAsNumber = Math.max(0, Math.min(Number(transport.max), video.currentTime));
+          transport.value = String(frameAtPresentation(video.currentTime));
         }
       });
       if (hasFrameCallback) {
@@ -1039,7 +1041,7 @@
       }
       video.addEventListener('ended',() => {
         stopPlaybackSlider();
-        transport.valueAsNumber = Number(transport.max);
+        transport.value = String(lastFrame);
         if (pendingFrame !== null && pendingFrame !== lastFrame) {
           requestPendingFrame();
           return;
@@ -1063,7 +1065,7 @@
 
       function commitScrub() {
         // Some touch controls report only a final change, without an input event.
-        const frame = frameAt(Number(transport.value));
+        const frame = Math.max(0, Math.min(lastFrame, Math.round(Number(transport.value))));
         discardQueuedScrub();
         if (frame !== (pendingFrame ?? displayFrame)) seekFrame(frame);
         else updateScrubber(frame);
@@ -1075,7 +1077,7 @@
       });
       transport.addEventListener('input',() => {
         video.pause();
-        queuedScrub = frameAt(Number(transport.value));
+        queuedScrub = Math.max(0, Math.min(lastFrame, Math.round(Number(transport.value))));
         if (!scrubRequest) scrubRequest = requestAnimationFrame(flushScrub);
       });
       transport.addEventListener('change',() => {
@@ -1094,7 +1096,7 @@
       transport.addEventListener('touchcancel',finishDrag);
       window.addEventListener('blur',finishDrag);
       const step = delta => {
-        const current = queuedScrub ?? pendingFrame ?? Math.max(0,displayFrame);
+        const current = queuedScrub ?? pendingFrame ?? frameAtPresentation(video.currentTime);
         discardQueuedScrub();
         seekFrame(Math.min(lastFrame,Math.max(0,current+delta)));
       };
@@ -1139,7 +1141,7 @@
             if (pointer === null) return;
             held = true;
             button.classList.add('holding');
-            const startFrame = queuedScrub ?? pendingFrame ?? Math.max(0,displayFrame);
+            const startFrame = queuedScrub ?? pendingFrame ?? frameAtPresentation(video.currentTime);
             discardQueuedScrub();
             video.pause();
             const started = performance.now();
