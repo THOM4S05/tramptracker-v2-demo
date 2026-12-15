@@ -158,7 +158,15 @@
       let activeFrame = '';
       const video = find('video');
       if (data.posterUrl) video.poster = data.posterUrl;
+      // Prefer the existing seek-optimised encode on iOS and touch phones.
+      const touchPhone = matchMedia('(pointer: coarse)').matches;
+      const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (data.videoUrl) video.src = data.videoUrl;
+      else if (touchPhone || appleMobile) {
+        const seekSource = video.querySelector('source[src$="routine-seek.mp4"]');
+        if (seekSource) video.src = seekSource.src;
+      }
       const transport = find('.timeline');
       const stage = find('.stage');
       function fitVideoStage() {
@@ -714,10 +722,12 @@
       }
 
       function requestPendingFrame() {
-        if (pendingFrame === null || video.readyState < 1 || video.seeking) return;
+        if (pendingFrame === null || video.readyState < 1) return;
+        // A new user seek must be allowed to supersede an in-flight seek.
+        if (video.seeking && issuedFrame === pendingFrame) return;
         const time = frameTime(pendingFrame);
         issuedFrame = pendingFrame;
-        if (Math.abs(video.currentTime-time) < .000001) {
+        if (!video.seeking && Math.abs(video.currentTime-time) < .000001 && video.readyState >= 2) {
           syncFrame();
           return;
         }
@@ -978,7 +988,12 @@
       video.addEventListener('play',updatePlay);
       video.addEventListener('pause',updatePlay);
       function syncFrame() {
-        if (video.readyState < 2 || video.seeking) return;
+        if (video.seeking) return;
+        if (pendingFrame !== null && issuedFrame !== pendingFrame) {
+          requestPendingFrame();
+          return;
+        }
+        if (video.readyState < 2) return;
         const frame = frameAtPresentation(video.currentTime);
         if (pendingFrame !== null && pendingFrame !== issuedFrame && frame !== pendingFrame) {
           requestPendingFrame();
@@ -990,15 +1005,18 @@
       }
       video.addEventListener('loadedmetadata',requestPendingFrame);
       video.addEventListener('loadeddata',syncFrame);
+      video.addEventListener('canplay',syncFrame);
       video.addEventListener('seeked',syncFrame);
       const hasFrameCallback = typeof video.requestVideoFrameCallback === 'function';
       video.addEventListener('timeupdate',() => {
-        if (!hasFrameCallback || (video.paused && pendingFrame !== null)) syncFrame();
+        if (!hasFrameCallback || video.paused) syncFrame();
       });
       if (hasFrameCallback) {
         const present = (_now, {mediaTime}) => {
           const frame = frameAtPresentation(mediaTime);
-          const currentPresentation = pendingFrame === null ? frame >= displayFrame : frame === pendingFrame;
+          const currentPresentation = pendingFrame === null
+            ? (!video.paused && frame >= displayFrame) || frame === frameAtPresentation(video.currentTime)
+            : frame === pendingFrame;
           if (!video.seeking && currentPresentation) {
             pendingFrame = null;
             issuedFrame = null;
@@ -1045,7 +1063,8 @@
       transport.addEventListener('input',() => {
         video.pause();
         queuedScrub = frameAt(Number(transport.value));
-        if (!scrubRequest) scrubRequest = requestAnimationFrame(flushScrub);
+        if (touchPhone || appleMobile) flushScrub();
+        else if (!scrubRequest) scrubRequest = requestAnimationFrame(flushScrub);
       });
       transport.addEventListener('change',commitScrub);
       const finishDrag = () => {
